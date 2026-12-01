@@ -4,6 +4,9 @@
 
 ## [Unreleased]
 
+### Added
+- **Plurals and string arrays**: Alt+Click on a `<plurals>` or `<string-array>` name in `strings.xml` lists its usages (`R.plurals.key`, `Res.plurals.key`, `R.array.key`, `Res.array.key`, `@array/key`), Ctrl+Click jumps between Compose Multiplatform locales, and the **Unused string resource** inspection now reports unused plurals and string arrays too.
+
 ## [0.7.0] - 2026-10-20
 
 ### Changed

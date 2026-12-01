@@ -9,12 +9,13 @@ import com.intellij.openapi.actionSystem.CommonDataKeys
 import com.intellij.psi.PsiDocumentManager
 import com.intellij.psi.PsiElement
 import com.seijind.stringsmith.StringSmithBundle
+import com.seijind.stringsmith.extract.ResourceKey
 import com.seijind.stringsmith.extract.SmartRead
 import com.seijind.stringsmith.inspections.StringsXmlFileFilter
 
 /**
- * Alt+Click (or the bound shortcut) on a `<string name="x">` declaration in strings.xml navigates to its
- * usages (`R.string.x`, `Res.string.x` or `@string/x`).
+ * Alt+Click (or the bound shortcut) on a `<string>`, `<plurals>` or `<string-array>` declaration in strings.xml
+ * navigates to its usages (`R.string.x`, `Res.plurals.x`, `@array/x`, ...).
  *
  * Kept separate from Ctrl+Click so the platform's native gesture (jump between locale `values-*` copies of
  * the same key) stays intact on Android. This action provides the reverse (find call sites) on both
@@ -35,20 +36,20 @@ class StringResourceGotoUsagesAction : AnAction() {
 
         PsiDocumentManager.getInstance(project).commitAllDocuments()
         var targets: List<PsiElement> = emptyList()
-        val completed = SmartRead.withProgress(project, StringSmithBundle.message("progress.findUsages", key)) {
+        val completed = SmartRead.withProgress(project, StringSmithBundle.message("progress.findUsages", key.name)) {
             targets = StringResourceUsageFinder.findUsages(project, key)
         }
         if (!completed) return
         if (targets.isEmpty()) {
-            HintManager.getInstance().showInformationHint(editor, StringSmithBundle.message("usages.none", key))
+            HintManager.getInstance().showInformationHint(editor, StringSmithBundle.message("usages.none", key.name))
             return
         }
         // navigate() jumps straight on a single target, otherwise shows the chooser popup.
-        PsiTargetNavigator(targets.toTypedArray()).navigate(editor, StringSmithBundle.message("usages.popup.title", key))
+        PsiTargetNavigator(targets.toTypedArray()).navigate(editor, StringSmithBundle.message("usages.popup.title", key.name))
     }
 
-    /** Resource key when the caret sits on the `name` attribute value of a `<string>` tag, else null. */
-    private fun keyUnderCaret(e: AnActionEvent): String? {
+    /** Resource key when the caret sits on the `name` attribute of a `<string>`, `<plurals>` or `<string-array>`. */
+    private fun keyUnderCaret(e: AnActionEvent): ResourceKey? {
         val editor = e.getData(CommonDataKeys.EDITOR) ?: return null
         val file = e.getData(CommonDataKeys.PSI_FILE) ?: return null
         if (!StringsXmlFileFilter.isStringsXml(file)) return null

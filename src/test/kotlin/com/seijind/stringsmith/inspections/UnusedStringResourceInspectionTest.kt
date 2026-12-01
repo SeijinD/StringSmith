@@ -78,6 +78,59 @@ class UnusedStringResourceInspectionTest : BasePlatformTestCase() {
         assertEquals(1, problems?.size)
     }
 
+    fun testFlagsUnusedPluralsAndArraysWithTheirReferenceForms() {
+        val file = stringsXml(
+            """
+            <resources>
+                <plurals name="unused_items"><item quantity="other">%d items</item></plurals>
+                <string-array name="unused_planets"><item>Mercury</item></string-array>
+            </resources>
+            """.trimIndent()
+        )
+        val problems = UnusedStringResourceInspection().checkFile(file, InspectionManager.getInstance(project), false)!!
+        val messages = problems.map { it.descriptionTemplate }
+        assertEquals(2, messages.size)
+        assertTrue(messages.any { it.contains("R.plurals.unused_items, Res.plurals.unused_items") })
+        assertTrue(messages.any { it.contains("R.array.unused_planets, Res.array.unused_planets, @array/unused_planets") })
+    }
+
+    fun testDoesNotFlagUsedPluralsAndArrays() {
+        myFixture.addFileToProject(
+            "src/Screen.kt",
+            """
+            fun f() {
+                val a = pluralStringResource(Res.plurals.items, 2)
+                val b = R.array.planets
+            }
+            """.trimIndent()
+        )
+        val file = stringsXml(
+            """
+            <resources>
+                <plurals name="items"><item quantity="other">%d items</item></plurals>
+                <string-array name="planets"><item>Mercury</item></string-array>
+            </resources>
+            """.trimIndent()
+        )
+        val problems = UnusedStringResourceInspection().checkFile(file, InspectionManager.getInstance(project), false)
+        assertTrue(problems == null || problems.isEmpty())
+    }
+
+    fun testStringReferenceDoesNotMarkPluralsWithSameNameAsUsed() {
+        myFixture.addFileToProject("src/Screen.kt", "fun f() { val a = R.string.items }")
+        val file = stringsXml(
+            """
+            <resources>
+                <string name="items">Items</string>
+                <plurals name="items"><item quantity="other">%d items</item></plurals>
+            </resources>
+            """.trimIndent()
+        )
+        val problems = UnusedStringResourceInspection().checkFile(file, InspectionManager.getInstance(project), false)!!
+        assertEquals(1, problems.size)
+        assertTrue(problems[0].descriptionTemplate.contains("R.plurals.items"))
+    }
+
     fun testDoesNotFlagWhenReferencedInKotlin() {
         myFixture.addFileToProject(
             "src/MyActivity.kt",

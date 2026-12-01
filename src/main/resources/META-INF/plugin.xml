@@ -50,9 +50,9 @@
 
         <p><b>Navigate</b></p>
         <ul>
-            <li>Alt+Click on a <code>&lt;string name="…"&gt;</code> entry in <code>strings.xml</code> lists
-                every usage of the key (<code>R.string.key</code>, <code>Res.string.key</code>,
-                <code>@string/key</code>) and jumps there, or shows a picker with a code snippet and
+            <li>Alt+Click on a <code>&lt;string&gt;</code>, <code>&lt;plurals&gt;</code> or
+                <code>&lt;string-array&gt;</code> name in <code>strings.xml</code> lists every usage of the key
+                (<code>R.string.key</code>, <code>Res.plurals.key</code>, <code>@array/key</code>, ...) and jumps there, or shows a picker with a code snippet and
                 <code>File.kt:line</code> when there is more than one. Works in Android and Compose Multiplatform.</li>
             <li>Ctrl+Click jumps to the same key in the other <code>values-*</code> locale files. On Android this
                 is the IDE's native gesture; StringSmith adds it for Compose Multiplatform, where it is missing.</li>
@@ -65,7 +65,8 @@
                 the manifest, without noise from keys, routes, tests or generated code. An opt-in second inspection
                 covers hardcoded strings in non-UI code</li>
             <li>Duplicate value in <code>strings.xml</code> (same text, different keys)</li>
-            <li>Unused string resource (no reference anywhere, including Compose Multiplatform after a build)</li>
+            <li>Unused string, plurals or string-array resource (no reference anywhere, including Compose
+                Multiplatform after a build)</li>
             <li>Format-string mismatch across locales: a locale whose <code>%s</code>/<code>%d</code>
                 arguments don't match the default entry (can crash at runtime); covers Compose Multiplatform,
                 which Android Lint doesn't check</li>

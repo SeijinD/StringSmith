@@ -7,6 +7,8 @@ import com.intellij.psi.xml.XmlAttribute
 import com.intellij.psi.xml.XmlAttributeValue
 import com.intellij.psi.xml.XmlFile
 import com.intellij.psi.xml.XmlTag
+import com.seijind.stringsmith.extract.ResourceKey
+import com.seijind.stringsmith.extract.ResourceType
 
 object StringsXmlFileFilter {
 
@@ -17,13 +19,14 @@ object StringsXmlFileFilter {
         return parentName == "values" || parentName.startsWith("values-")
     }
 
-    /** Resource key when [element] sits on the `name` attribute value of a `<string>` tag, else null. */
-    fun keyAt(element: PsiElement): String? {
+    /** Key when [element] sits on the `name` attribute of a `<string>`, `<plurals>` or `<string-array>`, else null. */
+    fun keyAt(element: PsiElement): ResourceKey? {
         val attrValue = PsiTreeUtil.getParentOfType(element, XmlAttributeValue::class.java, false) ?: return null
         val attr = attrValue.parent as? XmlAttribute ?: return null
         if (attr.name != "name") return null
         val tag = PsiTreeUtil.getParentOfType(attr, XmlTag::class.java) ?: return null
-        if (tag.name != "string") return null
-        return attr.value?.takeIf { it.isNotEmpty() }
+        val type = ResourceType.ofTag(tag.name) ?: return null
+        val name = attr.value?.takeIf { it.isNotEmpty() } ?: return null
+        return ResourceKey(type, name)
     }
 }

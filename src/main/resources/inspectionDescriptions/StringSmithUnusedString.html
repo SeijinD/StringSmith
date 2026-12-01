@@ -1,9 +1,11 @@
 <html>
 <body>
 <p>
-    Reports <code>&lt;string&gt;</code> entries in <code>strings.xml</code> that are not
-    referenced anywhere in the project as <code>R.string.key</code> (Kotlin / Java),
-    <code>Res.string.key</code> (Compose Multiplatform) or <code>@string/key</code> (XML).
+    Reports <code>&lt;string&gt;</code>, <code>&lt;plurals&gt;</code> and <code>&lt;string-array&gt;</code>
+    entries in <code>strings.xml</code> that are not referenced anywhere in the project as
+    <code>R.string.key</code> / <code>R.plurals.key</code> / <code>R.array.key</code> (Kotlin / Java),
+    <code>Res.string.key</code> / <code>Res.plurals.key</code> / <code>Res.array.key</code>
+    (Compose Multiplatform) or <code>@string/key</code> / <code>@array/key</code> (XML).
 </p>
 <p><b>Example</b></p>
 <pre><code>res/values/strings.xml

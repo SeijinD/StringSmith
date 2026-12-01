@@ -8,23 +8,24 @@ import com.intellij.psi.PsiElement
 import com.intellij.psi.search.GlobalSearchScope
 import com.intellij.psi.search.UsageSearchContext
 import com.seijind.stringsmith.extract.KeyReferences
+import com.seijind.stringsmith.extract.ResourceKey
 import kotlin.experimental.or
 
 /**
- * Locates code/resource elements that reference a string resource [key]:
- * `R.string.key`, `Res.string.key` (CMP) or `@string/key`.
+ * Locates code/resource elements that reference a resource [key]: `R.string.key`, `Res.string.key` (CMP),
+ * `@string/key`, and the `plurals` / `array` equivalents.
  *
  * Results are wrapped as [StringResourceUsageItem]s so the navigation popup reads "<snippet>  (File.kt:line)".
  */
 object StringResourceUsageFinder {
 
-    fun findUsages(project: Project, key: String): List<PsiElement> {
+    fun findUsages(project: Project, key: ResourceKey): List<PsiElement> {
         val docManager = PsiDocumentManager.getInstance(project)
         // Several references on one line collapse into a single popup entry.
         val perLine = LinkedHashMap<LineKey, Match>()
 
         KeyReferences.forEach(
-            project, GlobalSearchScope.projectScope(project), key, KeyReferences.ALL_PREFIXES,
+            project, GlobalSearchScope.projectScope(project), key.name, key.type.prefixes,
             UsageSearchContext.IN_CODE or UsageSearchContext.IN_FOREIGN_LANGUAGES or UsageSearchContext.IN_STRINGS
         ) { file, keyStart ->
             val doc = docManager.getDocument(file) ?: return@forEach true

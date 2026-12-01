@@ -6,17 +6,25 @@ import com.intellij.psi.PsiFile
 import com.intellij.psi.search.PsiSearchHelper
 import com.intellij.psi.search.SearchScope
 
+/** A `strings.xml` entry kind and the forms its key is referenced in. Plurals have no XML reference. */
+enum class ResourceType(val tag: String, val prefixes: List<String>) {
+    STRING("string", listOf(ResourceSystem.ANDROID_REF_PREFIX, ResourceSystem.CMP_REF_PREFIX, ResourceSystem.XML_REF_PREFIX)),
+    PLURALS("plurals", listOf("R.plurals.", "Res.plurals.")),
+    STRING_ARRAY("string-array", listOf("R.array.", "Res.array.", "@array/"));
+
+    companion object {
+        fun ofTag(tagName: String): ResourceType? = entries.firstOrNull { it.tag == tagName }
+    }
+}
+
+/** A key declared in `strings.xml`. */
+data class ResourceKey(val type: ResourceType, val name: String)
+
 /**
- * Finds references to a string key (`R.string.key`, `Res.string.key`, `@string/key`) through the word
- * index. Shared by the usages popup, the unused-string inspection and the key renamer.
+ * Finds references to a resource key (`R.string.key`, `Res.plurals.key`, `@string/key`, ...) through the
+ * word index. Shared by the usages popup, the unused-string inspection and the key renamer.
  */
 object KeyReferences {
-
-    val ALL_PREFIXES = listOf(
-        ResourceSystem.ANDROID_REF_PREFIX,
-        ResourceSystem.CMP_REF_PREFIX,
-        ResourceSystem.XML_REF_PREFIX
-    )
 
     // Compose Multiplatform writes its `Res` accessors (`val Res.string.key`) under build/generated/;
     // they would make every CMP key look referenced.

@@ -63,15 +63,15 @@ IntelliJ IDEA / Android Studio plugin for managing Android `strings.xml` resourc
 
 ### Navigate
 
-- **Alt+Click** (or editor right-click) on a `<string name="…">` entry in `strings.xml` lists every usage of the key — `R.string.key`, `Res.string.key`, `@string/key` — and jumps there, or shows a picker when there is more than one. Works in Android and Compose Multiplatform
+- **Alt+Click** (or editor right-click) on a `<string>`, `<plurals>` or `<string-array>` name in `strings.xml` lists every usage of the key (`R.string.key`, `Res.string.key`, `@string/key`, and the `R.plurals` / `Res.plurals` and `R.array` / `Res.array` / `@array/` equivalents) and jumps there, or shows a picker when there is more than one. Works in Android and Compose Multiplatform
 - Each result shows a code snippet and `File.kt:line`; generated `Res` accessors under `build/generated/` are excluded and multiple matches on the same line collapse to one entry
-- **Ctrl+Click** on a `<string name="…">` entry jumps to the same key in the other `values-*/strings.xml` locale files. Android Studio provides this natively for `res/values`; StringSmith adds it for Compose Multiplatform `composeResources`, where the IDE had no equivalent
+- **Ctrl+Click** on a `<string>`, `<plurals>` or `<string-array>` name jumps to the same key in the other `values-*/strings.xml` locale files. Android Studio provides this natively for `res/values`; StringSmith adds it for Compose Multiplatform `composeResources`, where the IDE had no equivalent
 
 ### Inspect
 
 - Hardcoded UI text highlight, on by default: Compose UI, UI calls such as `Toast.makeText` or `setText`, layout / menu / shortcut XML and the manifest label. Keys, routes, tags, tests, generated code and Gradle scripts are not reported. A second, opt-in inspection covers hardcoded strings in non-UI code
 - Duplicate value in `strings.xml` (same text, different keys)
-- Unused string resource (no `R.string.key`, `Res.string.key`, or `@string/key` references)
+- Unused string, plurals or string-array resource (no `R.string.key`, `Res.string.key`, `@string/key` or equivalent `plurals` / `array` references)
 - Format-string mismatch across locales — a locale whose `%s`/`%d`/`%1$s` arguments don't match the default entry (count, position or type), which can crash at runtime. Strings with `formatted="false"` are skipped. Covers Compose Multiplatform, which Android Lint doesn't check
 
 ### Settings
@@ -181,7 +181,7 @@ Gradle property (e.g. in `~/.gradle/gradle.properties`) if installed elsewhere
 
 ### Find where a string is used
 
-1. Open `strings.xml` and Alt+Click on a `<string name="…">` entry (or right-click → **Navigate to String Resource Usages**).
+1. Open `strings.xml` and Alt+Click on the name of a `<string>`, `<plurals>` or `<string-array>` entry (or right-click → **Navigate to String Resource Usages**).
 2. One usage → jump straight there. Several → pick from the popup (snippet + `File.kt:line`).
 
 Ctrl+Click on the same entry instead jumps between locales — the matching key in the other `values-*/strings.xml` files (native on Android; added by StringSmith for Compose Multiplatform).

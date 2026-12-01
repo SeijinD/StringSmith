@@ -7,7 +7,7 @@ import org.junit.Test
 class KeyReferencesTest {
 
     private fun prefixIn(text: String, key: String): String? =
-        KeyReferences.prefixAt(text, text.lastIndexOf(key), key, KeyReferences.ALL_PREFIXES)
+        KeyReferences.prefixAt(text, text.lastIndexOf(key), key, ResourceType.STRING.prefixes)
 
     @Test
     fun matchesEachReferenceForm() {
@@ -39,7 +39,7 @@ class KeyReferencesTest {
 
     @Test
     fun rejectsLongerKey() {
-        assertNull(KeyReferences.prefixAt("R.string.cancel_all", 9, "cancel", KeyReferences.ALL_PREFIXES))
+        assertNull(KeyReferences.prefixAt("R.string.cancel_all", 9, "cancel", ResourceType.STRING.prefixes))
     }
 
     @Test

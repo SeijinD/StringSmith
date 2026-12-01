@@ -6,14 +6,15 @@ import com.intellij.psi.PsiElement
 import com.intellij.psi.PsiManager
 import com.intellij.psi.xml.XmlAttributeValue
 import com.intellij.psi.xml.XmlFile
+import com.seijind.stringsmith.extract.ResourceKey
 import com.seijind.stringsmith.extract.ResourceSystem
 import com.seijind.stringsmith.inspections.StringsXmlFileFilter
 
 /**
- * Ctrl+Click on a `<string name="x">` in a Compose Multiplatform strings.xml jumps to the same key in the
- * other locale `values-*` copies: the gesture Android Studio already provides natively for `res/values`,
- * but which has no equivalent for `composeResources`. Restricted to CMP so Android keeps its native
- * behaviour untouched (usages live behind Alt+Click via [StringResourceGotoUsagesAction]).
+ * Ctrl+Click on a `<string>`, `<plurals>` or `<string-array>` name in a Compose Multiplatform strings.xml
+ * jumps to the same key in the other locale `values-*` copies: the gesture Android Studio already provides
+ * natively for `res/values`, but which has no equivalent for `composeResources`. Restricted to CMP so Android
+ * keeps its native behaviour untouched (usages live behind Alt+Click via [StringResourceGotoUsagesAction]).
  */
 class StringLocaleGotoHandler : GotoDeclarationHandler {
 
@@ -41,12 +42,12 @@ class StringLocaleGotoHandler : GotoDeclarationHandler {
         return targets.ifEmpty { null }?.toTypedArray()
     }
 
-    /** The `name` attribute value element of `<string name="key">` in [xml], or null if absent. */
-    private fun nameAttrValue(xml: XmlFile, key: String): XmlAttributeValue? {
+    /** The `name` attribute value element of the entry declaring [key] in [xml], or null if absent. */
+    private fun nameAttrValue(xml: XmlFile, key: ResourceKey): XmlAttributeValue? {
         val root = xml.rootTag ?: return null
-        for (tag in root.findSubTags("string")) {
+        for (tag in root.findSubTags(key.type.tag)) {
             val attr = tag.getAttribute("name") ?: continue
-            if (attr.value == key) return attr.valueElement
+            if (attr.value == key.name) return attr.valueElement
         }
         return null
     }
